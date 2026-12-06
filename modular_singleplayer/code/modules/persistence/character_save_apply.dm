@@ -80,7 +80,13 @@
 	for(var/varname in CHARACTER_SAVE_APPEARANCE_VARS)
 		var/value = H.vars[varname]
 		if(!isnull(value))
-			appearance[varname] = (islist(value) ? value.Copy() : value)
+			// value is untyped (from vars[]), so the compiler cannot
+			// resolve .Copy() on it — copy through a typed list temp.
+			if(islist(value))
+				var/list/value_list = value
+				appearance[varname] = value_list.Copy()
+			else
+				appearance[varname] = value
 	// Descriptors are datums: /datum/descriptor_entry (descriptor_choice_type
 	// + descriptor_type) and /datum/custom_descriptor_entry (prefix_type +
 	// content_text). Save them as plain scalars, rebuild the datums on load.
@@ -115,12 +121,21 @@
 	for(var/varname in list("background_instrument", "background_choice", "journeyman_skills", "performer_instrument"))
 		var/value = H.vars[varname]
 		if(!isnull(value))
-			background_choices[varname] = (islist(value) ? value.Copy() : value)
+			// See the appearance loop above: copy lists through a typed temp.
+			if(islist(value))
+				var/list/value_list = value
+				background_choices[varname] = value_list.Copy()
+			else
+				background_choices[varname] = value
 	if(P)
 		for(var/varname in list("background_instrument", "background_choice", "journeyman_skills", "performer_instrument"))
 			var/value = P.vars[varname]
 			if(!isnull(value))
-				background_choices[varname] = (islist(value) ? value.Copy() : value)
+				if(islist(value))
+					var/list/value_list = value
+					background_choices[varname] = value_list.Copy()
+				else
+					background_choices[varname] = value
 	// Seven final stats — roll_stats() is never re-run on load.
 	stats = list(
 		"STASTR" = H.STASTR, "STAPER" = H.STAPER, "STAINT" = H.STAINT,

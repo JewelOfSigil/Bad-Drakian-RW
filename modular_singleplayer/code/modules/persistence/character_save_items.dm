@@ -286,7 +286,12 @@
 			var/loadout_type = entry["type"]
 			var/datum/loadout_item/selection = new loadout_type()
 			var/datum/stashed_loadout_item/SLI = new /datum/stashed_loadout_item(selection, P, 1)
-			SLI.palette = entry["palette"]?.Copy()
+			// entry["palette"] is untyped, so copy it through a typed list temp.
+			if(islist(entry["palette"]))
+				var/list/saved_palette = entry["palette"]
+				SLI.palette = saved_palette.Copy()
+			else
+				SLI.palette = entry["palette"]
 			SLI.custom_name = entry["custom_name"]
 			SLI.custom_desc = entry["custom_desc"]
 			M.special_items[entry["key"]] = SLI

@@ -195,7 +195,6 @@
 	if(!ckey || !real_name)
 		log_admin("Character persistence: refusing to save with no ckey or name.")
 		return FALSE
-	var/dir = save_dir(ckey, real_name)
 	var/path = save_path(ckey, real_name, kind)
 	var/temp_path = "[path].tmp"
 	var/savefile/S = new /savefile(temp_path)

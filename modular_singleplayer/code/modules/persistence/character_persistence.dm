@@ -151,7 +151,6 @@ SUBSYSTEM_DEF(character_persistence)
 		SSjob.SendToLateJoin(H)
 	CS.apply_placement(H)
 	SSticker.minds += H.mind
-	var/mob/living/carbon/human/humanc = H
 	GLOB.joined_player_list += H.ckey
 	GLOB.character_list[H.mobid] = "[H.ckey] was [H.real_name] ([H.job])<BR>"
 	GLOB.character_ckey_list[H.real_name] = H.ckey
