@@ -40,7 +40,7 @@ SUBSYSTEM_DEF(ticker)
 	var/station_time_rate_multiplier = 50		//factor of station time progressal vs real time.
 	var/time_until_vote = 180 MINUTES
 	var/last_vote_time = null
-	var/autovote = TRUE
+	var/autovote = FALSE
 	var/firstvote = TRUE
 
 	var/totalPlayers = 0					//used for pregame stats on statpanel
