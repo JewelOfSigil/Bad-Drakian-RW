@@ -50,7 +50,11 @@
 		loc_x = T.x
 		loc_y = T.y
 		loc_z = T.z
-		loc_area_type = get_area(T)?.type
+		// get_area() is a macro expanding to a parenthesised ternary, and
+		// DM rejects ?. directly after that closing paren, so store the
+		// area first and read its type off the var.
+		var/area/A = get_area(T)
+		loc_area_type = A ? A.type : null
 	if(ishuman(M))
 		capture_human(M)
 	else if(istype(M, /mob/living/simple_animal/pet/familiar))
