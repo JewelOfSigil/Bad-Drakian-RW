@@ -283,7 +283,8 @@
 			if(!P)
 				M.special_items[entry["key"]] = entry["type"]
 				continue
-			var/datum/loadout_item/selection = new entry["type"]()
+			var/loadout_type = entry["type"]
+			var/datum/loadout_item/selection = new loadout_type()
 			var/datum/stashed_loadout_item/SLI = new /datum/stashed_loadout_item(selection, P, 1)
 			SLI.palette = entry["palette"]?.Copy()
 			SLI.custom_name = entry["custom_name"]
