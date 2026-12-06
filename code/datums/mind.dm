@@ -944,6 +944,14 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 		if((spell_points - used_spell_points) > 0) //do we have points?
 			AddSpell(new /obj/effect/proc_holder/spell/self/learnspell(null)) //put it in
 			return
+		// Character persistence (modular_singleplayer): a character who
+		// spent all their points gets one LearnSpell use per load, so
+		// prepared spells can be changed once without a spellbook. The
+		// flag is spent on this grant.
+		if(persistence_learnspell_grant)
+			persistence_learnspell_grant = FALSE
+			AddSpell(new /obj/effect/proc_holder/spell/self/learnspell(null))
+			return
 
 	if((spell_points - used_spell_points) <= 0) //are we out of points?
 		RemoveSpell(/obj/effect/proc_holder/spell/self/learnspell) //bye bye spell

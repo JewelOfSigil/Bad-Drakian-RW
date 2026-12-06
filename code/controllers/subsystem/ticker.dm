@@ -513,6 +513,11 @@ SUBSYSTEM_DEF(ticker)
 			GLOB.joined_player_list += player.ckey
 			setup_watchdog?.track("character creation", player)
 			player.create_character(FALSE)
+			// Character persistence (modular_singleplayer): if the player
+			// answered yes to the ready-up prompt, apply their save to the
+			// freshly built human. The equip step below is skipped for a
+			// loaded character (see equip_characters()).
+			SScharacter_persistence.apply_roundstart_load(player)
 		else if(player.client)
 			// Refresh separately so a client-side window query cannot hold up roundstart.
 			addtimer(CALLBACK(player, TYPE_PROC_REF(/mob/dead/new_player, new_player_panel)), 0)
@@ -582,6 +587,11 @@ SUBSYSTEM_DEF(ticker)
 	sortTim(valid_characters, GLOBAL_PROC_REF(cmp_assignedrole_dsc))
 	for(var/mob/character as anything in valid_characters)
 		var/mob/new_player = valid_characters[character]
+		// Character persistence (modular_singleplayer): a loaded character
+		// already has their class and their gear — the job equip step
+		// would hand out starting gear, stash and income a second time.
+		if(ishuman(character) && character:persistence_save_loaded)
+			continue
 		setup_watchdog?.track("character equipment", new_player, character)
 		SSjob.EquipRank(new_player, character.mind.assigned_role, joined_late = FALSE)
 		setup_watchdog?.track("equipment-loop tick-budget wait", new_player, character)
@@ -601,8 +611,13 @@ SUBSYSTEM_DEF(ticker)
 				S.Fade(TRUE)
 			livings += living
 			if(ishuman(living))
-				SSrole_class_handler.setup_class_handler(living, at_spawn = TRUE)
-				try_apply_character_post_equipment(living)
+				// Character persistence (modular_singleplayer): a loaded
+				// character already has their class and their gear — the
+				// class menu and the post-equipment step must not run on
+				// top of the save.
+				if(!living:persistence_save_loaded)
+					SSrole_class_handler.setup_class_handler(living, at_spawn = TRUE)
+					try_apply_character_post_equipment(living)
 		else
 			continue
 	if(livings.len)

@@ -24,8 +24,12 @@
 	if(departing_mob != user && departing_mob.client)
 		to_chat(user, "<span class='warning'>This one retains their free will. It's their choice if they want to leave the round or not.</span>")
 		return
-	if(departing_mob.stat == DEAD && !departing_mob.client) //died and respawned or disconnected, no free slots for far-traveling someone that already opened a slot
-		to_chat(user, "<span class='warning'>This one is long dead and has passed unto another place. They have already left.</span>")
+	// Character persistence (modular_singleplayer): the dead cannot depart,
+	// by themselves or by another's hand. The old check only refused a dead
+	// character with no client, so a dead character dragging themself
+	// could still leave — that was an oversight, now closed.
+	if(departing_mob.stat == DEAD)
+		to_chat(user, "<span class='warning'>The dead cannot depart. This one has already left.</span>")
 		return
 	if(alert("Are you sure you want to [departing_mob == user ? "depart the round for good (you" : "send this person away (they"] will be removed from the current round, the job slot freed)?", "Departing", "Confirm", "Cancel") != "Confirm")
 		return
@@ -59,9 +63,13 @@
 		departing_mob.mind.unknow_all_people()
 		for(var/datum/mind/MF in get_minds())
 			departing_mob.mind.become_unknown_to(MF)
-		for(var/datum/bounty/removing_bounty in GLOB.head_bounties)
-			if(removing_bounty.target == departing_mob.real_name)
-				GLOB.head_bounties -= removing_bounty
+	// Character persistence (modular_singleplayer): save the departing
+	// character BEFORE anything is removed. The save runs while the mob,
+	// mind, inventory and job are still intact. Bounties on the departing
+	// character are deliberately NOT removed here any more — bounties on
+	// saved characters persist, and the save above captures them for the
+	// next round (the old loop that deleted them is removed).
+	SScharacter_persistence.save_character(departing_mob, left_far_travel = TRUE)
 	GLOB.chosen_names -= departing_mob.real_name
 	if(!mob_job)
 		LAZYREMOVE(GLOB.actors_list[SSjob.bitflag_to_department(WANDERERS, FALSE)], departing_mob.mobid)

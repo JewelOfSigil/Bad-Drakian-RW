@@ -173,6 +173,11 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 		if(tready == PLAYER_NOT_READY)
 			if(SSticker.job_change_locked)
 				return
+			// Character persistence (modular_singleplayer): unreadying
+			// forgets the roundstart load answer, so readying again asks
+			// anew.
+			persistence_load_kind = ""
+			persistence_load_asked = FALSE
 		if(SSticker.current_state <= GAME_STATE_PREGAME)
 			if(tready == PLAYER_READY_TO_PLAY)
 				if(length(client.prefs.flavortext) < MINIMUM_FLAVOR_TEXT)
@@ -181,6 +186,14 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 				if(length(client.prefs.ooc_notes) < MINIMUM_OOC_NOTES)
 					to_chat(src, span_boldwarning("You need at least a few words in your OOC notes in order to play."))
 					return
+
+				// Character persistence (modular_singleplayer): if this
+				// slot's character has a save, ask whether to rejoin as
+				// the saved character. The answer is kept for the round;
+				// SSticker.create_characters() applies it at roundstart.
+				if(!persistence_load_asked)
+					persistence_load_asked = TRUE
+					persistence_load_kind = SScharacter_persistence.ask_which_save(client)
 
 			if(ready != tready)
 				if(tready == PLAYER_READY_TO_PLAY)
@@ -254,6 +267,11 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 					SSticker.queued_players += usr
 					to_chat(usr, span_notice("Thou have been added to the queue to join the game. Your position in queue is [SSticker.queued_players.len]."))
 				return
+		// Character persistence (modular_singleplayer): if this slot's
+		// character has a save, offer it BEFORE the role list is shown.
+		// A loaded latejoin skips the role list entirely.
+		if(SScharacter_persistence.offer_latejoin_load(src))
+			return
 		LateChoices()
 
 	if(href_list["villains"])

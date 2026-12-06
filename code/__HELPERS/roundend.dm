@@ -161,6 +161,13 @@
 	add_roundplayed(key_list)
 	update_god_rankings()
 
+	// Character persistence (modular_singleplayer): save every character
+	// now — after the triumph awards above (so converted triumphs are in
+	// the saved state), but BEFORE do_game_over() below, which stuns,
+	// mutes and GODMODEs mobs; that round-end-only state must never be
+	// saved as lasting traits or health.
+	SScharacter_persistence.save_all_characters()
+
 	for(var/mob/M in GLOB.mob_list)
 		M.do_game_over()
 

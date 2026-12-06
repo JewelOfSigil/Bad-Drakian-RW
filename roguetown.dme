@@ -3746,4 +3746,9 @@
 #include "modular_twilight_axis\code\game\objects\items\scabbard.dm"
 #include "modular_twilight_axis\code\modules\bildings\blueprint_planner.dm"
 #include "modular_twilight_axis\code\modules\structures\cannon.dm"
+#include "modular_singleplayer\code\modules\persistence\character_persistence.dm"
+#include "modular_singleplayer\code\modules\persistence\character_save.dm"
+#include "modular_singleplayer\code\modules\persistence\character_save_apply.dm"
+#include "modular_singleplayer\code\modules\persistence\character_save_items.dm"
+#include "modular_singleplayer\code\modules\persistence\persistence_vars_and_verb.dm"
 // END_INCLUDE
