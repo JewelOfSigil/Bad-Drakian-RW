@@ -42,6 +42,15 @@
 		return
 	in_use = FALSE
 	update_icon()
+	// Character persistence (modular_singleplayer): save the departing
+	// character FIRST, before any departure teardown. The save runs while
+	// the mob, mind, inventory, job and known-people list are still
+	// intact — the unknow step below wipes known_people, so saving after
+	// it would lose every relationship. Bounties on the departing
+	// character are deliberately NOT removed here any more — bounties on
+	// saved characters persist, and the save captures them for the
+	// next round (the old loop that deleted them is removed).
+	SScharacter_persistence.save_character(departing_mob, left_far_travel = TRUE)
 	var/dat = "[ADMIN_LOOKUPFLW(user)] has despawned [departing_mob == user ? "themselves" : departing_mob], job [departing_mob.job], at [AREACOORD(src)]. Contents despawned along:"
 	if(departing_mob.mind)
 		mob_job = SSjob.GetJob(departing_mob.mind.assigned_role)
@@ -63,13 +72,6 @@
 		departing_mob.mind.unknow_all_people()
 		for(var/datum/mind/MF in get_minds())
 			departing_mob.mind.become_unknown_to(MF)
-	// Character persistence (modular_singleplayer): save the departing
-	// character BEFORE anything is removed. The save runs while the mob,
-	// mind, inventory and job are still intact. Bounties on the departing
-	// character are deliberately NOT removed here any more — bounties on
-	// saved characters persist, and the save above captures them for the
-	// next round (the old loop that deleted them is removed).
-	SScharacter_persistence.save_character(departing_mob, left_far_travel = TRUE)
 	GLOB.chosen_names -= departing_mob.real_name
 	if(!mob_job)
 		LAZYREMOVE(GLOB.actors_list[SSjob.bitflag_to_department(WANDERERS, FALSE)], departing_mob.mobid)
