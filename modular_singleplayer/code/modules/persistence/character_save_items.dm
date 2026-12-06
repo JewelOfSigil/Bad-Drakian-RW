@@ -17,16 +17,19 @@
 		"name" = (I.name != initial(I.name) ? I.name : null),
 		"detail_color" = I.detail_color,
 		"altdetail_color" = I.altdetail_color,
-		"ducal_primary" = I.vars["ducal_primary"],
-		"ducal_detail" = I.vars["ducal_detail"],
-		"ducal_altdetail" = I.vars["ducal_altdetail"],
-		"barony_primary" = I.vars["barony_primary"],
-		"barony_detail" = I.vars["barony_detail"],
-		"barony_altdetail" = I.vars["barony_altdetail"],
+		// Dye vars exist only on some item types — a vars[] read of a
+		// missing var throws "undefined variable" at runtime, so guard
+		// each one (same lesson as voice_pack on the human).
+		"ducal_primary" = ("ducal_primary" in I.vars) ? I.vars["ducal_primary"] : null,
+		"ducal_detail" = ("ducal_detail" in I.vars) ? I.vars["ducal_detail"] : null,
+		"ducal_altdetail" = ("ducal_altdetail" in I.vars) ? I.vars["ducal_altdetail"] : null,
+		"barony_primary" = ("barony_primary" in I.vars) ? I.vars["barony_primary"] : null,
+		"barony_detail" = ("barony_detail" in I.vars) ? I.vars["barony_detail"] : null,
+		"barony_altdetail" = ("barony_altdetail" in I.vars) ? I.vars["barony_altdetail"] : null,
 		"primary_color" = null,
-		"overarmor" = I.vars["overarmor"],
+		"overarmor" = ("overarmor" in I.vars) ? I.vars["overarmor"] : null,
 		"alternate_worn_layer" = I.alternate_worn_layer,
-		"quantity" = I.vars["quantity"],
+		"quantity" = ("quantity" in I.vars) ? I.vars["quantity"] : null,
 		"enchantments" = list(),
 		"blessing" = null,
 		"blessing_silver" = null,
@@ -84,6 +87,10 @@
 	)
 	var/list/worn = list()
 	for(var/slot_name in slot_numbers)
+		// Same vars[] lesson: a slot name with no matching human var
+		// (e.g. "ears" — head and ears share SLOT_HEAD here) would throw.
+		if(!(slot_name in H.vars))
+			continue
 		var/obj/item/I = H.vars[slot_name]
 		if(I && istype(I))
 			worn[I] = slot_numbers[slot_name]

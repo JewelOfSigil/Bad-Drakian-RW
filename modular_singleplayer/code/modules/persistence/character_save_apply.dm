@@ -4,9 +4,13 @@
 // with the played state. roll_stats() and the job equip step are NEVER
 // re-run here — the saved finals and the saved gear are the state.
 
-// Appearance vars read straight off the human. vars[] is used so a var
-// that does not exist on this mob simply reads as null instead of failing
-// the compile.
+// Appearance vars read straight off the human. vars[] is used so the
+// code compiles even for vars that exist only on some mobs — but a vars[]
+// READ of a var the mob does not have throws "undefined variable" at
+// runtime (proven by the voice_pack crash: voice_pack is prefs-only, not
+// a human var). Every vars[] read below is therefore guarded with
+// `varname in X.vars` first. Prefs-only vars (voice_pack, etc.) are
+// simply not in the save — the slot already carries them.
 #define CHARACTER_SAVE_APPEARANCE_VARS list( \
 	"hairstyle", "hair_color", "facial_hairstyle", "facial_hair_color", \
 	"skin_tone", "mutant_skin", "eye_color", "detail", "detail_color", \
@@ -78,6 +82,11 @@
 		blood_type = H.dna.blood_type
 	appearance = list()
 	for(var/varname in CHARACTER_SAVE_APPEARANCE_VARS)
+		// Prefs-only vars (voice_pack, etc.) are not on the mob — reading
+		// them via vars[] would throw "undefined variable". Skip them;
+		// the slot carries prefs-only values already.
+		if(!(varname in H.vars))
+			continue
 		var/value = H.vars[varname]
 		if(!isnull(value))
 			// value is untyped (from vars[]), so the compiler cannot
@@ -119,6 +128,8 @@
 	// character is never prompted again. Stored generically by var name.
 	background_choices = list()
 	for(var/varname in list("background_instrument", "background_choice", "journeyman_skills", "performer_instrument"))
+		if(!(varname in H.vars))
+			continue
 		var/value = H.vars[varname]
 		if(!isnull(value))
 			// See the appearance loop above: copy lists through a typed temp.
@@ -129,6 +140,8 @@
 				background_choices[varname] = value
 	if(P)
 		for(var/varname in list("background_instrument", "background_choice", "journeyman_skills", "performer_instrument"))
+			if(!(varname in P.vars))
+				continue
 			var/value = P.vars[varname]
 			if(!isnull(value))
 				if(islist(value))
@@ -242,6 +255,10 @@
 			status_effects += E.type
 	erp_toggles = list()
 	for(var/varname in CHARACTER_SAVE_ERP_VARS)
+		// Most ERP toggles are prefs-only, not mob vars — same guard as
+		// the appearance loop. The slot carries prefs-only values.
+		if(!(varname in H.vars))
+			continue
 		var/value = H.vars[varname]
 		if(!isnull(value))
 			erp_toggles[varname] = value
@@ -291,7 +308,7 @@
 	familiar_name = F.real_name
 	familiar_species_type = F.type
 	familiar_pronouns = F.pronouns
-	familiar_flavortext = F.vars["flavortext"]
+	familiar_flavortext = ("flavortext" in F.vars) ? F.vars["flavortext"] : null
 	species_type = F.type
 	job_title = "Familiar"
 	// A familiar's summoner-side prefs (name, species, pronouns) are the
