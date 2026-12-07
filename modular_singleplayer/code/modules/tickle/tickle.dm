@@ -182,8 +182,12 @@
 	// (user.doing) would reject a second one anyway, and the click
 	// cooldown throttles re-clicks — consume the click without starting
 	// another loop, so repeated clicking can never stack loops.
+	// DEBUG (temporary, 2026-12-06): trace the loop until the do-after
+	// is confirmed working, then remove these lines.
 	if(tickler.doing)
+		to_chat(tickler, "DEBUG tickle: already doing, not starting loop")
 		return TRUE
+	to_chat(tickler, "DEBUG tickle: starting loop")
 	tickle_click_loop(tickler, victim, tool)
 	return TRUE
 
@@ -202,6 +206,9 @@
 /// bar instead of one continuous 2-second bar; that is the tradeoff
 /// for hearing the sound during the cycle.)
 /proc/tickle_click_loop(mob/living/carbon/human/tickler, mob/living/carbon/human/victim, obj/item/tool)
+	// DEBUG (temporary, 2026-12-06): trace the loop until the do-after
+	// is confirmed working, then remove these lines.
+	to_chat(tickler, "DEBUG tickle: loop entered")
 	var/cycle_chunks = 4
 	var/chunk_time = (2 SECONDS) / cycle_chunks
 	while(TRUE)
@@ -238,17 +245,24 @@
 			to_chat(tickler, span_warning("[victim]'s [spot_name] is covered by clothing."))
 			return
 		// --- One 2-second cycle. ---
+		// DEBUG (temporary, 2026-12-06): trace the loop until the
+		// do-after is confirmed working, then remove these lines.
+		to_chat(tickler, "DEBUG tickle: cycle start, chunk_time=[chunk_time]")
 		var/interrupted = FALSE
 		for(var/i in 1 to cycle_chunks)
 			// The turf-wiping cloth sound, same key and call as the
 			// broom's sweep ("clothwipe" resolves to a random pick of
 			// the three cloth_wipe foley files).
 			playsound(tickler, "clothwipe", 100, TRUE)
-			if(!do_after(tickler, chunk_time, target = victim))
+			var/chunk_result = do_after(tickler, chunk_time, target = victim)
+			to_chat(tickler, "DEBUG tickle: chunk [i]/[cycle_chunks] do_after=[chunk_result]")
+			if(!chunk_result)
 				interrupted = TRUE
 				break
 		if(interrupted)
+			to_chat(tickler, "DEBUG tickle: interrupted, loop ending")
 			return
+		to_chat(tickler, "DEBUG tickle: cycle complete, tickling")
 		tickler.changeNext_move(CLICK_CD_MELEE)
 		// do_tickle() re-checks consent, exposure and adjacency itself,
 		// so a change during the final chunk still lands safely — and
