@@ -48,29 +48,19 @@
 // The single-use cell key. Force-equipped to the victim's neck slot at
 // the start of the scene. lockid "badend" shares its lockhash with the
 // mapped cell door through GLOB.lockids, so it opens only that door.
-// Consumed on a successful unlock — see pre_attack below.
+// Consumed on a successful unlock — see on_door_unlocked below.
 /obj/item/roguekey/badend
 	name = "bad end key"
 	desc = "A cold iron key. It feels like it only ever opens one door — once."
 	icon_state = "iron"
 	lockid = "badend"
 
-/obj/item/roguekey/badend/pre_attack(atom/target, mob/living/user, params)
-	// A successful click-unlock consumes the key: if this is a locked
-	// mineral door whose lock matches, let the attack run (return FALSE)
-	// and check a tick later whether the door is now unlocked.
-	if(istype(target, /obj/structure/mineral_door))
-		var/obj/structure/mineral_door/door = target
-		if(door.locked && door.lockhash == lockhash)
-			addtimer(CALLBACK(src, PROC_REF(badend_consume_if_unlocked), door, user), 1)
-	return ..()
-
-/obj/item/roguekey/badend/proc/badend_consume_if_unlocked(obj/structure/mineral_door/door, mob/living/user)
-	if(QDELETED(src) || QDELETED(door))
-		return
-	// Only consume if the door actually got unlocked by this key.
-	if(door.locked)
-		return
+// Single use: crumbles the one time it unlocks a door. trykeylock() is
+// the single funnel for key unlocks (click, bump, right-click, keyring),
+// so this covers every route — the old pre_attack timer only ever saw
+// clicks. It only fires on a locked-to-unlocked transition with a
+// matching lockhash, so it never fires for any other door.
+/obj/item/roguekey/badend/on_door_unlocked(obj/structure/mineral_door/door, mob/user)
 	if(user)
 		to_chat(user, span_notice("The key crumbles to dust in my hand..."))
 	playsound(get_turf(src), 'sound/vo/mobs/skel/skeleton_laugh.ogg', 100, TRUE)

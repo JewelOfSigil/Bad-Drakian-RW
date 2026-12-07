@@ -151,11 +151,18 @@ Bad End state is runtime-only — nothing about it is saved.
   to the neck slot (`SLOT_NECK`; roguekeys natively allow the neck
   slot). If the neck is still occupied after stripping, the key goes
   into the victim's hands instead so it is never deleted by a failed
-  equip. Single-use: the key's `pre_attack` arms a one-tick check when
-  it is used on a locked door with a matching lockhash, and the key is
-  deleted with `sound/vo/mobs/skel/skeleton_laugh.ogg` once the door
-  is actually unlocked. The lockid is unique, so the key opens no
-  other door.
+  equip. Single-use: when the key unlocks a door, mineral_door
+  `trykeylock()` calls the key's `on_door_unlocked()` hook (a no-op
+  proc on base `/obj/item/roguekey`, overridden by the badend key),
+  and the key is deleted with
+  `sound/vo/mobs/skel/skeleton_laugh.ogg`. `trykeylock()` is the
+  single funnel for key unlocks (click, bump, right-click, keyring),
+  so the key crumbles on every route, and the hook only fires on a
+  locked-to-unlocked transition with a matching lockhash. The lockid
+  is unique, so the key opens no other door. Note: bump-unlocking
+  still needs the key in the active hand — a key worn on the neck
+  cannot bump-unlock (the door's `Bumped()` only checks the held
+  item).
 - Pillory: `/obj/structure/bondage/x_pillory/badend`, with a
   `punishment_active` var. While TRUE, nobody can get the victim out
   (victim resisting or a bystander unstrapping). Once FALSE, the victim
@@ -230,3 +237,9 @@ Bad End state is runtime-only — nothing about it is saved.
 - `code/modules/tickle/tickle.dm` — `do_tickle()` gained an optional
   `bypass_checks` param (Bad End cultists only); the normal routes
   are unchanged.
+- `code/game/objects/items/rogueitems/keys.dm` — no-op
+  `on_door_unlocked()` proc on `/obj/item/roguekey`, overridden by
+  the badend key.
+- `code/game/objects/structures/mineral_doors.dm` — `trykeylock()`
+  calls `K.on_door_unlocked(src, user)` on a locked-to-unlocked
+  transition (single-key and keyring branches).

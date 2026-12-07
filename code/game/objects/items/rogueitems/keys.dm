@@ -33,6 +33,13 @@
 			GLOB.lockhashes += lockhash
 			GLOB.lockids[lockid] = lockhash
 
+// Bad End hook (modular_singleplayer): called by mineral_door trykeylock()
+// when a key unlocks a locked door. No-op by default; /obj/item/roguekey/badend
+// overrides it to crumble after one use, so the consume logic lives with
+// the key instead of in the door code.
+/obj/item/roguekey/proc/on_door_unlocked(obj/structure/mineral_door/door, mob/user)
+	return
+
 /obj/item/lockpick
 	name = "lockpick"
 	desc = "A small, sharp piece of metal to aid opening locks in the absence of a key."

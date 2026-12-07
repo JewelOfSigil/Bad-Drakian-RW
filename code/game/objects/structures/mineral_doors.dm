@@ -577,6 +577,9 @@
 	if(lockbroken)
 		to_chat(user, span_warning("The lock to this door is broken."))
 	user.changeNext_move(CLICK_CD_INTENTCAP)
+	// Bad End hook (modular_singleplayer): remember the lock state so a
+	// key that unlocks the door can be told it did (see on_door_unlocked).
+	var/was_locked = locked
 
 	// Handle belt items that contain keys
 	if(I.contents && I.contents.len && !istype(I, /obj/item/storage/keyring))
@@ -612,6 +615,8 @@
 					break
 			if(K.lockhash == lockhash)
 				lock_toggle(user)
+				if(was_locked && !locked)
+					K.on_door_unlocked(src, user)
 				if(autobump && !locked)
 					src.Open()
 					add_forensic_action(user, "opened", routine = TRUE)
@@ -628,6 +633,8 @@
 		var/obj/item/roguekey/K = I
 		if(K.lockhash == lockhash || istype(K, /obj/item/roguekey/lord)) //master key cares not for lockhashes
 			lock_toggle(user)
+			if(was_locked && !locked)
+				K.on_door_unlocked(src, user)
 			if(autobump)
 				src.Open()
 				add_forensic_action(user, "opened", routine = TRUE)
