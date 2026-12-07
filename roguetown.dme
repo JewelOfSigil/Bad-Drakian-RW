@@ -3752,4 +3752,7 @@
 #include "modular_singleplayer\code\modules\persistence\character_save_apply.dm"
 #include "modular_singleplayer\code\modules\persistence\character_save_items.dm"
 #include "modular_singleplayer\code\modules\persistence\persistence_vars_and_verb.dm"
+#include "modular_singleplayer\code\modules\tickle\tickle.dm"
+#include "modular_singleplayer\code\modules\tickle\tickle_intent.dm"
+#include "modular_singleplayer\code\modules\tickle\tickle_action.dm"
 // END_INCLUDE

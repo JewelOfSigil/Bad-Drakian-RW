@@ -184,6 +184,7 @@
 	name = "fine brush"
 	desc = "A coarse brush for scrubbing armor thoroughly. Made of the finest Lupin hair."
 	icon_state = "brush_0"
+	possible_item_intents = list(/datum/intent/use, /datum/intent/tickle)
 	w_class = WEIGHT_CLASS_SMALL
 	smeltresult = null
 	dropshrink = 0.6
@@ -222,6 +223,10 @@
 	return TRUE
 
 /obj/item/armor_brush/pre_attack(atom/A, mob/living/user, params)
+	// Tickling (modular_singleplayer): the tickle intent takes priority
+	// over brushing — a tickle click never grooms anyone.
+	if(tickle_try_pre_attack(A, user, src))
+		return TRUE
 	. = ..()
 	if(.)
 		return

@@ -1,7 +1,7 @@
-# modular_singleplayer — character persistence (Prototype 1)
+# modular_singleplayer — character persistence (Prototype 1) + tickling
 
-Character persistence only. No world persistence. No kink-adventure
-content yet.
+Character persistence only. No world persistence. Tickling is the first
+kink-adventure content, built on top of persistence.
 
 A character's earned state — stats, skills, traits, inventory, spells,
 health, Meister balance, bounties on them — is saved when they leave
@@ -72,3 +72,38 @@ save each per preferences slot, only kinds that exist are offered).
   rejoins as a standalone familiar mob at its saved location.
 - Head and ears share `SLOT_HEAD` in this codebase, so an earring and a
   hat saved together may conflict on restore.
+
+## Tickling
+
+Two routes share one effect (`do_tickle()` in
+`code/modules/tickle/tickle.dm`): laughter + arousal + stamina drain +
+squirming. No damage, no wounds. Tickling is transient runtime state
+only — nothing about it is saved.
+
+- Click route: hold a tickle tool (feather, dye brush, armor brush — see
+  `tickle_tool_types()` to extend the list), select the **tickle** intent,
+  click a carbon mob. The tickled spot comes from your zone selector.
+- Sexcon route: bare hands, **"Tickle them"** in the ERP menu
+  (`SEX_CATEGORY_HANDS`), continuous like spanking. Same zone mapping,
+  left/right chosen randomly.
+- Zones: arms → that side's armpit; belly → belly/bellybutton; chest →
+  breasts (if applicable) and nipples; groin → a random genital the victim
+  has; head → neck; legs → that side's inner thigh; feet → that side's foot.
+- Bare skin only: the spot must be exposed by the target's clothing
+  (checked against worn coverage, underwear, socks, chastity device —
+  modeled on the armor brush's `brushing_area_exposed()`). Free-use
+  bypasses the exposure check, as it does for other sexcon actions.
+- Consent: the target must be sexable OR free-use.
+- Intent icon: `icon_state = "intouch"` is a placeholder — no "intickle"
+  state exists in `icons/mob/rogueintents.dmi` yet. Add one with the
+  DreamMaker icon editor later and switch the intent over.
+
+## Hooks into the rest of the code (tickling, all marked in place)
+
+- `code/game/objects/items/rogueitems/natural/feather.dm` — tickle intent
+  added; tickle clicks take priority over body writing.
+- `code/modules/roguetown/roguejobs/tailor/dyer.dm` (`/obj/item/dye_brush`)
+  — tickle intent added; new `pre_attack` for tickle clicks.
+- `code/modules/roguetown/roguejobs/blacksmith/items.dm`
+  (`/obj/item/armor_brush`) — tickle intent added; tickle clicks take
+  priority over brushing.

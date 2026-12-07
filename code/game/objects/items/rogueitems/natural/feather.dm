@@ -2,7 +2,7 @@
 /obj/item/natural/feather
 	name = "feather"
 	icon_state = "feather"
-	possible_item_intents = list(/datum/intent/use)
+	possible_item_intents = list(/datum/intent/use, /datum/intent/tickle)
 	desc = "A fluffy feather. Can be used to write on paper, skin, fur and scales alike."
 	force = 0
 	throwforce = 0
@@ -244,6 +244,10 @@
 
 // The actual body writing function.
 /obj/item/natural/feather/pre_attack(atom/A, mob/living/user, params)
+	// Tickling (modular_singleplayer): the tickle intent takes priority
+	// over body writing — a tickle click never writes on anyone.
+	if(tickle_try_pre_attack(A, user, src))
+		return TRUE
 	if(!istype(user.a_intent, /datum/intent/use))
 		return ..()
 	if(!ishuman(A))

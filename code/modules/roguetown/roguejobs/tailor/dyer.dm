@@ -621,12 +621,20 @@ GLOBAL_LIST_INIT(pridelist, list(
 	name = "dye brush"
 	desc = "A sizeable brush made of the finest mane-hairs. Thick dye adheres to it well."
 	icon_state = "dbrush"
+	possible_item_intents = list(/datum/intent/use, /datum/intent/tickle)
 	w_class = WEIGHT_CLASS_SMALL
 	dropshrink = 0.7
 	grid_width = 32
 	grid_height = 32
 
 	var/dye = null
+
+// Tickling (modular_singleplayer): clicking a carbon mob with the tickle
+// intent selected tickles them instead of anything else the brush does.
+/obj/item/dye_brush/pre_attack(atom/A, mob/living/user, params)
+	if(tickle_try_pre_attack(A, user, src))
+		return TRUE
+	return ..()
 
 /obj/item/dye_brush/update_icon()
 	if(dye)
