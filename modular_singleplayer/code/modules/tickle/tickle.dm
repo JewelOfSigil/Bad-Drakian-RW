@@ -123,7 +123,11 @@
 /// The shared tickle effect, used by both routes. Returns TRUE if the
 /// tickle landed. No damage, no wounds — laughter, arousal, stamina drain
 /// and squirming only.
-/proc/do_tickle(mob/living/carbon/human/user, mob/living/carbon/human/target, spot, spot_zone, force = SEX_FORCE_MID, obj/item/tool = null)
+/// bypass_checks: the Bad End cultists pass TRUE — the victim is in the
+/// scene by their own toggle, so the consent/exposure refusals do not
+/// apply to them. The normal click/sexcon routes never pass it, and
+/// their consent/exposure rules are unchanged.
+/proc/do_tickle(mob/living/carbon/human/user, mob/living/carbon/human/target, spot, spot_zone, force = SEX_FORCE_MID, obj/item/tool = null, bypass_checks = FALSE)
 	if(!user || !target || QDELETED(user) || QDELETED(target))
 		return FALSE
 	if(user.incapacitated())
@@ -131,12 +135,12 @@
 	if(user != target && !user.Adjacent(target))
 		return FALSE
 	// Consent: sexable OR free-use. Tickling yourself needs none.
-	if(user != target && !tickle_target_consents(target))
+	if(!bypass_checks && user != target && !tickle_target_consents(target))
 		to_chat(user, span_warning("[target] doesn't want to be touched."))
 		return FALSE
 	// Bare skin only — unless the target is free-use, which bypasses the
 	// exposure check the same way it does for other sexcon actions.
-	if(!target.sexcon?.freeuse && !tickle_spot_exposed(target, spot_zone))
+	if(!bypass_checks && !target.sexcon?.freeuse && !tickle_spot_exposed(target, spot_zone))
 		to_chat(user, span_warning("[target]'s [spot] is covered by clothing."))
 		return FALSE
 	var/with_what = tool ? " with [tool]" : ""

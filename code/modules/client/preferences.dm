@@ -144,6 +144,9 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/accept_oviposition = FALSE
 	var/edging = FALSE
 	var/free_use_default = FALSE
+	/// Bad End content toggle (modular_singleplayer): entering critical
+	/// condition takes the character to the Bad End cell. Default OFF.
+	var/bad_end = FALSE
 	var/sensitive_brands = FALSE
 	var/facial_brands = FALSE
 	var/pubes = FALSE
@@ -659,6 +662,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		"autoconsume",
 		"autopicking",
 		"autowoodcut",
+		"bad_end",
 		"chastenable",
 		"chatheadshot",
 		"compliance_notifs",

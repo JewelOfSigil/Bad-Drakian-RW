@@ -290,6 +290,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["accept_oviposition"]	>> accept_oviposition
 	S["edging"]				>> edging
 	S["free_use_default"]	>> free_use_default
+	S["bad_end"]			>> bad_end
 	S["sensitive_brands"] 	>> sensitive_brands
 	S["facial_brands"] 		>> facial_brands
 	S["pubes"]				>> pubes
@@ -524,6 +525,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["accept_oviposition"], accept_oviposition)
 	WRITE_FILE(S["edging"], edging)
 	WRITE_FILE(S["free_use_default"], free_use_default)
+	WRITE_FILE(S["bad_end"], bad_end)
 	WRITE_FILE(S["sensitive_brands"], sensitive_brands)
 	WRITE_FILE(S["facial_brands"], facial_brands)
 	WRITE_FILE(S["pubes"], pubes)

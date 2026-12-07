@@ -111,3 +111,122 @@ only — nothing about it is saved.
 - `code/modules/roguetown/roguejobs/blacksmith/items.dm`
   (`/obj/item/armor_brush`) — tickle intent added; tickle clicks take
   priority over brushing.
+
+## Bad End
+
+A content toggle ("Bad End", default OFF) in the Content Toggles menu.
+If it is on and the player enters critical condition
+(`/mob/living/proc/InCritical()` — first entry only), the Bad End
+triggers: the player is taken to a small prison cell, their worn gear
+goes into the mapped chest, a single-use key is force-equipped to
+their neck, they are buckled to the mapped pillory, revived to full
+health, and four Baothan pleasure cultists jaunt in and tickle them
+for five minutes. Then the cultists leave, the pillory can be resisted
+out of (5 seconds), and the player unlocks the cell door with the key
+(the key crumbles with a skeleton's laugh) and retrieves their gear.
+Bad End state is runtime-only — nothing about it is saved.
+
+- Toggle: prefs var `bad_end` (default FALSE) in
+  `code/modules/client/preferences.dm`, saved/loaded in
+  `code/modules/client/preferences_savefile.dm` (`S["bad_end"]`), listed
+  in Content Toggles (`code/modules/client/preferences_toggles.dm`,
+  id `"bad_end"`, verb `/client/verb/toggle_bad_end()`).
+- Trigger: `badend_try_trigger()` in `code/modules/badend/badend.dm`,
+  hooked from `/mob/living/carbon/human/update_stat()` in
+  `code/modules/mob/living/carbon/human/life.dm` (one line — health
+  updates already resolve critical state, so this fires on first entry
+  into crit without polling). Guarded: only if the toggle is on, the
+  player is in crit (not dead, not already buckled), no scene is already
+  running for them, and the retrigger cooldown (10 minutes after a scene
+  ends) has passed.
+- Fail safe: the pillory, chest and a free tile around the pillory are
+  all found BEFORE anything is touched. If any is missing, the scene
+  does not trigger — the player stays in crit and no gear is moved.
+  Gear is never deleted or dropped on the floor: items that refuse to
+  come off (TRAIT_NODROP, e.g. a cursed collar) stay worn.
+- Gear: everything worn (`get_equipped_items(TRUE)`, minus held items)
+  plus underwear and legwear goes into the chest via
+  `transferItemToLoc` (non-force). Held items stay held.
+- Key: `/obj/item/roguekey/badend`, `lockid = "badend"`, force-equipped
+  to the neck slot (`SLOT_NECK`; roguekeys natively allow the neck
+  slot). If the neck is still occupied after stripping, the key goes
+  into the victim's hands instead so it is never deleted by a failed
+  equip. Single-use: the key's `pre_attack` arms a one-tick check when
+  it is used on a locked door with a matching lockhash, and the key is
+  deleted with `sound/vo/mobs/skel/skeleton_laugh.ogg` once the door
+  is actually unlocked. The lockid is unique, so the key opens no
+  other door.
+- Pillory: `/obj/structure/bondage/x_pillory/badend`, with a
+  `punishment_active` var. While TRUE, nobody can get the victim out
+  (victim resisting or a bystander unstrapping). Once FALSE, the victim
+  resists out in 5 seconds (base x-pillory: 10); someone else
+  unstrapping them uses the base 3 seconds.
+- Revival: `revive(full_heal = TRUE)` plus explicit unconscious/sleep
+  clearing, before the cultists arrive.
+- Cultists: plain `/mob/living/carbon/human` NPCs (`mode = NPC_AI_OFF`,
+  so no AI and no wandering), given `TRAIT_DEPRAVED` (the Baothan
+  regalia burns the unworthy) and `TRAIT_NOSLEEP` (clientless
+  NPC_AI_OFF humans fall asleep after 90s idle; the scene lasts 5
+  minutes). Dressed in the exact Baothan set from
+  `/datum/outfit/job/roguetown/baothaarmor` — cuirass, straps,
+  leg-plates, bracers, helm of desire, hip-links, bracelets, anklets,
+  blacksteel collar (note the `boatha` typo in the collar typepath,
+  copied as-is) — minus the whip and satchel. They arrive with the
+  jaunt-in visual (`/obj/effect/temp_visual/wizard`) and leave with
+  the jaunt-out (`/obj/effect/temp_visual/wizard/out`).
+- Tickle: each cultist picks a random spot from Breasts, Armpits,
+  Genitals, Belly, Feet (mapped through the shared
+  `tickle_spot_for_zone()`), tickles it 10 times — one 2-second
+  do_after + one `do_tickle()` per repetition, clothwipe sound — then
+  picks a new random spot. Cultists tickle bare-handed with
+  `bypass_checks = TRUE` (see `do_tickle()`): the victim is here by
+  their own toggle, so the normal consent/exposure refusals do not
+  apply to them; laughter, arousal, stamina drain and squirming still
+  run. The normal click/sexcon routes never pass this flag.
+- End: after 5 minutes (`BADEND_DURATION`) the punishment stops
+  (`punishment_active = FALSE`); each cultist finishes its current
+  10-rep loop, jaunt-outs, and is deleted. If the player disconnects,
+  dies, is unbuckled, or the pillory is gone, the scene ends early at
+  once (cultists stop immediately, victim unbuckled if still there).
+  If every cultist is gone while the scene is still running, the scene
+  also ends early rather than leaving the victim strapped with no way
+  out. Retrigger cooldown after a scene ends: 10 minutes
+  (`BADEND_COOLDOWN`).
+- Known limitation: if the round ends mid-scene, the round-end
+  character save captures the victim as a normal revived character —
+  their gear is in the cell chest and is NOT part of the character
+  save, so it is lost on reboot (the chest is a map object, not a
+  character). The neck key, being worn at save time, may be saved as
+  worn gear and restored on rejoin. Bad End state itself is never saved.
+
+### Mapping contract (what Jon places in the map)
+
+- **Cell pillory:** one `/obj/structure/bondage/x_pillory/badend`
+  inside the cell. The code finds the nearest one to the victim by
+  typepath (no landmark). Keep at least one free tile around it — the
+  four cultists spawn on the free cardinal/diagonal tiles around it.
+- **Gear chest:** one `/obj/structure/closet/crate/chest/badend`
+  outside the cell. The code finds the nearest one **to the pillory**
+  by typepath (no landmark). It is unlocked by default (`locked =
+  FALSE`, no lockid).
+- **Cell door:** a mineral door (e.g. `/obj/structure/mineral_door`)
+  on the cell with `lockid = "badend"`. The badend key shares its
+  lockhash through `GLOB.lockids`, so the key opens only this door.
+  The door must start locked.
+- **Wilderness portals:** mapped in by Jon — the code does not touch
+  them; they are how the player leaves after retrieving their gear.
+
+### Hooks into the rest of the code (Bad End, all marked in place)
+
+- `code/modules/mob/living/carbon/human/life.dm` — one-line
+  `badend_try_trigger(src)` call at the top of
+  `/mob/living/carbon/human/update_stat()`.
+- `code/modules/client/preferences.dm` — `bad_end` pref var plus
+  `"bad_end"` in the content-toggles `boolean_settings` list.
+- `code/modules/client/preferences_savefile.dm` — `S["bad_end"]`
+  load/save.
+- `code/modules/client/preferences_toggles.dm` — Content Toggles
+  entry, Topic case, `/client/verb/toggle_bad_end()`.
+- `code/modules/tickle/tickle.dm` — `do_tickle()` gained an optional
+  `bypass_checks` param (Bad End cultists only); the normal routes
+  are unchanged.

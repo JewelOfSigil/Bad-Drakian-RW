@@ -28,6 +28,10 @@
 /// Health updates already resolve critical state; no extra life processing is needed.
 /mob/living/carbon/human/update_stat()
 	. = ..()
+	// Bad End (modular_singleplayer): first entry into crit with the
+	// toggle on triggers the scene. All logic lives in the module;
+	// this hook never sleeps.
+	badend_try_trigger(src)
 	if(QDELETED(src) || !client || client.mob != src || !mind?.key || mind.current != src || mind.critical_yield_reminded || surrendering || (status_flags & GODMODE))
 		return
 	if(stat != SOFT_CRIT && stat != UNCONSCIOUS)

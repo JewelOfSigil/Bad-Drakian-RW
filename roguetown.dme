@@ -3755,4 +3755,7 @@
 #include "modular_singleplayer\code\modules\tickle\tickle.dm"
 #include "modular_singleplayer\code\modules\tickle\tickle_intent.dm"
 #include "modular_singleplayer\code\modules\tickle\tickle_action.dm"
+#include "modular_singleplayer\code\modules\badend\badend_vars.dm"
+#include "modular_singleplayer\code\modules\badend\badend_types.dm"
+#include "modular_singleplayer\code\modules\badend\badend.dm"
 // END_INCLUDE

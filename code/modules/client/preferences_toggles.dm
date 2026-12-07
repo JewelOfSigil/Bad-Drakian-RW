@@ -188,6 +188,7 @@
 		list("id" = "accept_oviposition", "label" = "Accept Egg Implantation", "enabled" = !!owner.prefs.accept_oviposition, "desc" = "Allow partners with an ovipositor to implant eggs in you."),
 		list("id" = "edging", "label" = "Enable Edging Content", "enabled" = !!owner.prefs.edging, "desc" = "Allow edging-related ERP content."),
 		list("id" = "free_use_default", "label" = "Toggle Free Use Default", "enabled" = !!owner.prefs.free_use_default, "desc" = "Start with Free Use enabled by default. You can manually disable it at any point in the ERP panel."),
+		list("id" = "bad_end", "label" = "Enable Bad End Content", "enabled" = !!owner.prefs.bad_end, "desc" = "Entering critical condition takes you to the Bad End cell: your gear is stowed, you are strapped to the pillory, and the cultists tickle you for five minutes. You can always resist out once the punishment ends and unlock the cell with the key."),
 		list("id" = "facial_branding", "label" = "Enable Facial Branding", "enabled" = !!owner.prefs.facial_brands, "desc" = "Allow others to brand your face."),
 		list("id" = "sensitive_branding", "label" = "Enable Sensitive Branding", "enabled" = !!owner.prefs.sensitive_brands, "desc" = "Allow others to brand your genital & breast organs (if present)."),
 		list("id" = "pubes", "label" = "Enable Pubic Hair Descriptors", "enabled" = !!owner.prefs.pubes, "desc" = "See pubic hair descriptors on examining someone with exposed pubic hair (if present)."),
@@ -332,6 +333,8 @@
 				owner.toggle_edging()
 			if("free_use_default")
 				owner.toggle_free_use_default()
+			if("bad_end")
+				owner.toggle_bad_end()
 			if("facial_branding")
 				owner.toggle_facial_brands()
 			if("sensitive_branding")
@@ -914,6 +917,18 @@
 			to_chat(src, "You will now start with Free Use enabled by default.")
 		else
 			to_chat(src, "You will no longer start with Free Use enabled by default.")
+
+/client/verb/toggle_bad_end()
+	set category = "Options"
+	set name = "Toggle Bad End Content"
+	set hidden = 1
+	if(prefs)
+		prefs.bad_end = !prefs.bad_end
+		prefs.save_preferences()
+		if(prefs.bad_end)
+			to_chat(src, "Bad End content is now enabled. Entering critical condition will take you to the Bad End cell.")
+		else
+			to_chat(src, "Bad End content is now disabled. Entering critical condition will no longer take you to the Bad End cell.")
 
 /client/verb/toggle_voting_popup()
 	set category = "Options"
