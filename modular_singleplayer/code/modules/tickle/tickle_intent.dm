@@ -6,12 +6,9 @@
 /datum/intent/tickle
 	name = "tickle"
 	desc = "Tickle with a light touch. Only tickle tools offer this intent."
-	// No "intickle" state exists in icons/mob/rogueintents.dmi (72 states).
-	// "intouch" is the closest existing state (a touch/hand) and is used
-	// as a placeholder — add a dedicated "intickle" state to that .dmi
-	// with the DreamMaker icon editor later and switch this over. Do not
-	// invent an icon_state: a missing state renders the slot blank.
-	icon_state = "intouch"
+	// Icon state "intickle" in icons/mob/rogueintents.dmi, drawn by
+	// Derflammenwerfer (added 2026-12-06).
+	icon_state = "intickle"
 	chargetime = 0
 	noaa = TRUE
 	dodgeable_intent = FALSE

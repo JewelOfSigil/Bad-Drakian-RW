@@ -94,9 +94,8 @@ only — nothing about it is saved.
   modeled on the armor brush's `brushing_area_exposed()`). Free-use
   bypasses the exposure check, as it does for other sexcon actions.
 - Consent: the target must be sexable OR free-use.
-- Intent icon: `icon_state = "intouch"` is a placeholder — no "intickle"
-  state exists in `icons/mob/rogueintents.dmi` yet. Add one with the
-  DreamMaker icon editor later and switch the intent over.
+- Intent icon: `icon_state = "intickle"` in `icons/mob/rogueintents.dmi`
+  (drawn by Derflammenwerfer, added 2026-12-06).
 
 ## Hooks into the rest of the code (tickling, all marked in place)
 
