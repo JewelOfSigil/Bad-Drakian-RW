@@ -159,7 +159,9 @@
 	return TRUE
 
 /// Click-route entry point, called from a tickle tool's pre_attack.
-/// Returns TRUE when the click was handled as a tickle (performed, or a
+/// One click starts the repeating tickle loop (tickle_click_loop) instead
+/// of a single instant tickle — see that proc for the timing.
+/// Returns TRUE when the click was handled as a tickle (loop started, or a
 /// refused tickle attempt), so the attack chain stops. Returns FALSE when
 /// this is not a tickle click at all, so the item's normal pre_attack and
 /// attack behaviour runs unchanged.
@@ -176,13 +178,79 @@
 		return TRUE
 	if(tickler != victim && !tickler.Adjacent(victim))
 		return TRUE
-	var/zone = tickler.zone_selected
-	if(!zone)
-		zone = BODY_ZONE_CHEST
-	var/list/spot = tickle_spot_for_zone(victim, zone)
-	if(!spot)
-		to_chat(tickler, span_warning("That isn't a ticklish spot."))
+	// A loop is already running on this user: do_after's action lock
+	// (user.doing) would reject a second one anyway, and the click
+	// cooldown throttles re-clicks — consume the click without starting
+	// another loop, so repeated clicking can never stack loops.
+	if(tickler.doing)
 		return TRUE
-	tickler.changeNext_move(CLICK_CD_MELEE)
-	do_tickle(tickler, victim, spot["spot"], spot["check_zone"], SEX_FORCE_MID, tool)
+	tickle_click_loop(tickler, victim, tool)
 	return TRUE
+
+/// The click-route tickle loop. One click starts it; each cycle is a
+/// 2-second do_after against the victim, and the shared tickle effect
+/// (do_tickle()) lands once per completed cycle. The loop then repeats
+/// the next cycle automatically — no re-click needed.
+/// Modeled on the repeating while(do_after(...)) loops used for hearth
+/// fanning, shovel digging and training-dummy practice. do_after has no
+/// callback mechanism for sounds, so each 2-second cycle is chunked
+/// into four 0.5-second do_afters, with the clothwipe sound played
+/// before each chunk — that is how the wipe is heard a few times during
+/// the cycle rather than only after it. Each chunk is its own do_after,
+/// so moving, swapping the tool or being interrupted ends the cycle —
+/// and the loop — at once. (Each chunk shows its own short progress
+/// bar instead of one continuous 2-second bar; that is the tradeoff
+/// for hearing the sound during the cycle.)
+/proc/tickle_click_loop(mob/living/carbon/human/tickler, mob/living/carbon/human/victim, obj/item/tool)
+	var/cycle_chunks = 4
+	var/chunk_time = (2 SECONDS) / cycle_chunks
+	while(TRUE)
+		// --- Re-check everything at the start of each cycle. The zone
+		// may have changed between cycles, so it is re-read each time. ---
+		if(QDELETED(tickler) || QDELETED(victim))
+			return
+		if(tickler.incapacitated() || victim.stat != CONSCIOUS)
+			return
+		if(tickler != victim && !tickler.Adjacent(victim))
+			return
+		// Same tickle tool still in the active hand, tickle intent
+		// still selected. (do_after's needhand check also ends a chunk
+		// at once if the held item changes mid-cycle.)
+		if(tickler.get_active_held_item() != tool || !is_tickle_tool(tool))
+			return
+		if(!istype(tickler.a_intent, /datum/intent/tickle))
+			return
+		// Consent: sexable OR free-use. Tickling yourself needs none.
+		if(tickler != victim && !tickle_target_consents(victim))
+			to_chat(tickler, span_warning("[victim] doesn't want to be touched."))
+			return
+		var/zone = tickler.zone_selected
+		if(!zone)
+			zone = BODY_ZONE_CHEST
+		var/list/spot = tickle_spot_for_zone(victim, zone)
+		if(!spot)
+			to_chat(tickler, span_warning("That isn't a ticklish spot."))
+			return
+		var/spot_name = spot["spot"]
+		var/spot_zone = spot["check_zone"]
+		// Bare skin only — unless the target is free-use.
+		if(!victim.sexcon?.freeuse && !tickle_spot_exposed(victim, spot_zone))
+			to_chat(tickler, span_warning("[victim]'s [spot_name] is covered by clothing."))
+			return
+		// --- One 2-second cycle. ---
+		var/interrupted = FALSE
+		for(var/i in 1 to cycle_chunks)
+			// The turf-wiping cloth sound, same key and call as the
+			// broom's sweep ("clothwipe" resolves to a random pick of
+			// the three cloth_wipe foley files).
+			playsound(tickler, "clothwipe", 100, TRUE)
+			if(!do_after(tickler, chunk_time, target = victim))
+				interrupted = TRUE
+				break
+		if(interrupted)
+			return
+		tickler.changeNext_move(CLICK_CD_MELEE)
+		// do_tickle() re-checks consent, exposure and adjacency itself,
+		// so a change during the final chunk still lands safely — and
+		// if it refuses, the next cycle's re-check ends the loop.
+		do_tickle(tickler, victim, spot_name, spot_zone, SEX_FORCE_MID, tool)

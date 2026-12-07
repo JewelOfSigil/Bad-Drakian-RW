@@ -82,7 +82,12 @@ only — nothing about it is saved.
 
 - Click route: hold a tickle tool (feather, dye brush, armor brush — see
   `tickle_tool_types()` to extend the list), select the **tickle** intent,
-  click a carbon mob. The tickled spot comes from your zone selector.
+  click a carbon mob. One click starts a repeating loop: each cycle is a
+  2-second do_after (chunked into four 0.5-second do_afters so the
+  clothwipe sound plays a few times during it) and the tickle lands once
+  per completed cycle. The loop stops on interruption, loss of adjacency,
+  tool/intent change, lost consent, or the spot becoming covered. The
+  tickled spot comes from your zone selector, re-read each cycle.
 - Sexcon route: bare hands, **"Tickle them"** in the ERP menu
   (`SEX_CATEGORY_HANDS`), continuous like spanking. Same zone mapping,
   left/right chosen randomly.
